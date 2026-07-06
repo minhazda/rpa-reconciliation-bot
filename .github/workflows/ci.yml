@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+      - name: Lint
+        run: |
+          ruff check src tests
+          black --check src tests
+      - name: Test (incl. real browser e2e)
+        run: PYTHONPATH=src pytest
+      - name: Smoke run (exits non-zero on discrepancies — expected here)
+        run: PYTHONPATH=src python -m rpa_bot.cli || true
